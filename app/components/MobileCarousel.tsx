@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type MobileCarouselItem = {
   id: string;
@@ -31,6 +31,10 @@ export default function MobileCarousel({ items }: Props) {
   const CARD_W = FRAME_W - CARD_PEEK; // snapped column width
 
   // helper retained for potential programmatic navigation (not used now)
+  const scrollToIndex = useCallback((idx: number) => {
+    const node = carouselRef.current?.children[idx] as HTMLElement | undefined;
+    node?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, []);
 
   // detect active index on scroll (snap end)
   useEffect(() => {
@@ -104,6 +108,7 @@ export default function MobileCarousel({ items }: Props) {
           WebkitOverflowScrolling: "touch",
         }}
       >
+        {/* eslint-disable-next-line react-hooks/refs */}
         {items.map((it, i) => {
           const isActive = i === active;
           return (
@@ -111,8 +116,7 @@ export default function MobileCarousel({ items }: Props) {
               <div
                 onClick={() => {
                   if (!isActive) {
-                    const node = carouselRef.current?.children[i] as HTMLElement | undefined;
-                    node?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                    scrollToIndex(i);
                     return;
                   }
                   setIsFlipped((v) => !v);

@@ -26,6 +26,10 @@ export default function CardsScene({ items }: { items: CardItem[] }) {
 	const [tiltById, setTiltById] = useState<Record<string, { rx: number; ry: number }>>({});
 	const phasesRef = useRef<Record<string, { p1: number; p2: number }>>({});
 
+	function runOnceAnimationFrame(fn: () => void) {
+		requestAnimationFrame(fn);
+	}
+
 	// seed phases per card for varied motion
 	useEffect(() => {
 		const map: Record<string, { p1: number; p2: number }> = { ...phasesRef.current };
@@ -57,10 +61,6 @@ export default function CardsScene({ items }: { items: CardItem[] }) {
 		runOnceAnimationFrame(loop);
 		return () => cancelAnimationFrame(raf);
 	}, [items]);
-
-	function runOnceAnimationFrame(fn: () => void) {
-		requestAnimationFrame(fn);
-	}
 
 	const orderedItems = useMemo(() => {
 		if (!activeId) return items;

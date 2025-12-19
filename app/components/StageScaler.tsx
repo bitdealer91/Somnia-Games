@@ -13,8 +13,13 @@ type StageScalerProps = {
 
 export default function StageScaler({ baseWidth, baseHeight, align = "center", offsetX = 0, offsetY = 0, children }: StageScalerProps) {
 	const containerRef = useRef<HTMLDivElement | null>(null);
-    const [scale, setScale] = useState(1);
-	const [mounted, setMounted] = useState(false);
+	const [scale, setScale] = useState(() => {
+		// Client component: safe to read window during initial render in the browser.
+		if (typeof window === "undefined") return 1;
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		return Math.min(w / baseWidth, h / baseHeight);
+	});
 
 	useLayoutEffect(() => {
 		function handleResize() {
@@ -25,7 +30,6 @@ export default function StageScaler({ baseWidth, baseHeight, align = "center", o
 			setScale(Math.min(scaleW, scaleH));
 		}
 		handleResize();
-		setMounted(true);
 		window.addEventListener("resize", handleResize);
 		return () => window.removeEventListener("resize", handleResize);
 	}, [baseWidth, baseHeight]);
@@ -38,7 +42,7 @@ export default function StageScaler({ baseWidth, baseHeight, align = "center", o
 	}, [align]);
 
     return (
-        <div ref={containerRef} className={`w-screen h-screen overflow-hidden flex ${justify} bg-black/0`} style={{ paddingLeft: offsetX, paddingTop: offsetY, opacity: mounted ? 1 : 0, boxSizing: "border-box" }}>
+        <div ref={containerRef} className={`w-screen h-screen overflow-hidden flex ${justify} bg-black/0`} style={{ paddingLeft: offsetX, paddingTop: offsetY, boxSizing: "border-box" }}>
             <div
 				className="relative will-change-transform"
 				style={{ width: baseWidth, height: baseHeight, transform: `translateZ(0px) scale(${Math.round(scale * 100) / 100})`, transformOrigin: "left top" }}
